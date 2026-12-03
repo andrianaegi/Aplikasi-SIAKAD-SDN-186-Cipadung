@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-no-blur-no-space-clean">
+  <meta name="siakad-build" content="2026-12-03-final-v3">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075de7">
+  <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
@@ -121,25 +121,33 @@
 
 
 
-    /* FINAL HOST — tidak ada overlay/blur buatan. Header aplikasi sendiri
-       menjadi background status bar pada mode iOS standalone. */
-    html,body {
-      margin:0; padding:0; width:100%; height:100%;
-      overflow:hidden;
-    }
+    /* FINAL HOST V3
+       iOS: area status bar adalah blok biru solid tersendiri; iframe mulai setelahnya.
+       Desktop: tidak ada pita biru besar di bagian atas. */
+    html,body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
     html { background:#075de7; }
     body { background:#f4f7fb; }
     body::before,body::after { content:none !important; display:none !important; }
+    #status-bg { display:none; }
     #app-frame {
-      position:fixed; inset:0;
-      width:100%; height:100%; height:100dvh;
+      position:fixed; inset:0; width:100%; height:100%; height:100dvh;
       border:0; display:block; background:#f4f7fb;
     }
-    #safe-top,#safe-bottom { display:none !important; }
+    @media(max-width:991.98px) {
+      #status-bg {
+        display:block; position:fixed; z-index:20; left:0; right:0; top:0;
+        height:env(safe-area-inset-top,0px); background:#075de7;
+      }
+      #app-frame {
+        top:env(safe-area-inset-top,0px);
+        height:calc(100dvh - env(safe-area-inset-top,0px));
+      }
+    }
 
   </style>
 </head>
 <body>
+  <div id="status-bg" aria-hidden="true"></div>
 
   <div id="splash" role="status" aria-live="polite" aria-label="Memuat SIAKAD">
     <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -225,6 +233,18 @@
         if (d.type === 'get-token') e.source.postMessage({ app: 'siakad186', type: 'token', token: localStorage.getItem(KEY) || '' }, e.origin);
       } catch (err) {}
     });
+  </script>
+
+  <script>
+  (function(){
+    function syncChromeColor(){
+      var mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') || ((screen.width || 9999) < 992);
+      var meta = document.getElementById('theme-color');
+      if (meta) meta.setAttribute('content', mobile ? '#075de7' : '#f8fafc');
+    }
+    syncChromeColor();
+    window.addEventListener('resize', syncChromeColor);
+  })();
   </script>
 </body>
 </html>
