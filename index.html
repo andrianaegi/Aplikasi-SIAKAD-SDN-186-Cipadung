@@ -123,6 +123,43 @@
     html, body { margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; overflow:hidden !important; background:#075de7 !important; }
     #app-frame { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; height:100dvh !important; border:0 !important; background:#f4f7fb !important; }
     #safe-top, #safe-bottom { display:none !important; }
+
+/* =========================================================
+   index.html GITHUB: TEMPEL PALING BAWAH SEBELUM </style>
+   Jangan buat safe-bottom sebagai blok terpisah.
+   Iframe harus memenuhi viewport sampai bawah.
+   ========================================================= */
+html {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #075de7 !important;
+  overflow: hidden !important;
+}
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #f4f7fb !important;
+  overflow: hidden !important;
+}
+#app-frame {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  border: 0 !important;
+  display: block !important;
+  background: #f4f7fb !important;
+}
+/* Jika versi GitHub sebelumnya mempunyai safe-bottom/safe-top terpisah,
+   jangan tampilkan blok tersebut. Safe area ditangani di dalam aplikasi. */
+#safe-top,
+#safe-bottom { display: none !important; }
+
 </style>
 </head>
 <body>
