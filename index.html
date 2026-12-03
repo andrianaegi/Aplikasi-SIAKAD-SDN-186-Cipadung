@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-statusbar-blue-polished">
+  <meta name="siakad-build" content="2026-12-03-no-blur-no-space-clean">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -120,16 +120,16 @@
   
 
 
-    /* FINAL HOST: one viewport rule only. Safe-area is handled by the app nav/header. */
-    html {
+
+    /* FINAL HOST — tidak ada overlay/blur buatan. Header aplikasi sendiri
+       menjadi background status bar pada mode iOS standalone. */
+    html,body {
       margin:0; padding:0; width:100%; height:100%;
-      overflow:hidden; background:#075de7;
+      overflow:hidden;
     }
-    body {
-      margin:0; padding:0; width:100%; height:100%;
-      overflow:hidden; background:#f4f7fb;
-      font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    }
+    html { background:#075de7; }
+    body { background:#f4f7fb; }
+    body::before,body::after { content:none !important; display:none !important; }
     #app-frame {
       position:fixed; inset:0;
       width:100%; height:100%; height:100dvh;
@@ -137,18 +137,7 @@
     }
     #safe-top,#safe-bottom { display:none !important; }
 
-  
-    /* STATUS BAR SOLID BLUE: lapisan di belakang status bar iOS, tanpa blur putih. */
-    html,body { margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; overflow:hidden !important; }
-    html { background:#075de7 !important; }
-    body { background:#f4f7fb !important; }
-    body::before {
-      content:''; position:fixed; z-index:2147483646; left:0; right:0; top:0;
-      height:max(env(safe-area-inset-top,0px),44px);
-      background:#075de7; pointer-events:none;
-    }
-    #app-frame { position:fixed !important; inset:0 !important; width:100% !important; height:100dvh !important; border:0 !important; background:#f4f7fb !important; }
-</style>
+  </style>
 </head>
 <body>
 
