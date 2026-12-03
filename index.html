@@ -2,11 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-04-ios-edge-v13">
+  <meta name="siakad-build" content="2026-12-04-ios26-opaque-statusbar">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
   <meta name="description" content="Sistem Informasi Akademik SDN 186 Cipadung Bandung">
   <title>SIAKAD - SDN 186 Cipadung Bandung</title>
@@ -17,10 +16,9 @@
   <style>
     :root { --blue-1: #2563eb; --blue-2: #0b3fb3; --blue-3: #0a1f5c; --accent: #93c5fd; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--blue-3);
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-    #app-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; background: #f4f7fb; }
 
     /* ================= LAYAR PEMBUKA ================= */
     #splash {
@@ -121,24 +119,23 @@
 
 
 
-    /* FINAL HOST V13 — fullscreen sampai home indicator, tanpa lapisan kosong. */
-    html,body { position:fixed; inset:0; margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
-    html { background:#075de7; }
-    body { background:#fff; }
-    body::before,body::after,#status-bg { content:none !important; display:none !important; }
+    /* =========================================================
+       HOST FINAL - status bar iOS opaque (tanpa blur) + iframe penuh sampai tepi bawah.
+       Penting: JANGAN memakai apple-mobile-web-app-status-bar-style="black-translucent".
+       Di iOS 26.1+ mode itu menambah gradasi (blur) di status bar dan menyisakan
+       strip kosong di bagian bawah layar.
+       ========================================================= */
+    html { background:#f4f7fb; }
+    body { position:fixed; inset:0; background:#f4f7fb; }
     #app-frame {
-      position:absolute; z-index:1; top:0; right:0; bottom:0; left:0;
-      width:100%; height:auto; min-height:100%; border:0; display:block; background:#fff;
+      position:fixed; top:0; left:0; right:0;
+      width:100%; height:100%;
+      border:0; display:block; background:#f4f7fb;
     }
-    @supports(height:100dvh) { #app-frame { height:100dvh; min-height:100dvh; bottom:auto; } }
+    /* HP/tablet: Safari iOS 26 mengambil warna status bar dari background elemen fixed di atas,
+       jadi iframe dan halaman dibuat biru yang sama dengan header aplikasi. */
     @media(max-width:991.98px) {
-      html { background:#075de7 !important; }
-      body { background:#fff !important; }
-      #app-frame {
-        top:0 !important; right:0 !important; bottom:0 !important; left:0 !important;
-        width:100% !important; height:100% !important;
-        min-height:-webkit-fill-available !important; background:#fff !important;
-      }
+      html, body, #app-frame { background:#075de7; }
     }
 </style>
 </head>
