@@ -2,11 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-status-match-v5">
+  <meta name="siakad-build" content="2026-12-03-clean-v7">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
   <meta name="description" content="Sistem Informasi Akademik SDN 186 Cipadung Bandung">
   <title>SIAKAD - SDN 186 Cipadung Bandung</title>
@@ -121,43 +121,18 @@
 
 
 
-    /* FINAL HOST V3
-       iOS: area status bar adalah blok biru solid tersendiri; iframe mulai setelahnya.
-       Desktop: tidak ada pita biru besar di bagian atas. */
-    html,body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
-    html { background:#075de7; }
-    body { background:#f4f7fb; }
-    body::before,body::after { content:none !important; display:none !important; }
-    #status-bg { display:none; }
-    #app-frame {
-      position:fixed; inset:0; width:100%; height:100%; height:100dvh;
-      border:0; display:block; background:#f4f7fb;
-    }
-    @media(max-width:991.98px) {
-      /* Area status bar solid, tanpa filter/backdrop/gradient buatan. */
-      html,body { background:#0648c8; }
-      #status-bg {
-        display:block;
-        position:fixed; z-index:20;
-        left:0; right:0; top:0;
-        height:env(safe-area-inset-top,0px);
-        background:#0648c8 !important;
-        background-image:none !important;
-        filter:none !important;
-        backdrop-filter:none !important;
-        -webkit-backdrop-filter:none !important;
-        box-shadow:none !important;
-      }
-      #app-frame {
-        top:env(safe-area-inset-top,0px);
-        height:calc(100dvh - env(safe-area-inset-top,0px));
-      }
-    }
+    /* FINAL HOST V7 - satu aturan wrapper, tanpa strip status terpisah. */
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}
+    html{background:#075de7}
+    body{background:#f4f7fb}
+    body::before,body::after{content:none!important;display:none!important}
+    #status-bg{display:none!important}
+    #app-frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#f4f7fb}
+    @media(max-width:991.98px){html,body{background:#075de7!important}#app-frame{inset:0!important;height:100dvh!important}}
 
   </style>
 </head>
 <body>
-  <div id="status-bg" aria-hidden="true"></div>
 
   <div id="splash" role="status" aria-live="polite" aria-label="Memuat SIAKAD">
     <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
