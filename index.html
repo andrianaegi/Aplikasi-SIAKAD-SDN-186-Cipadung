@@ -2,11 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-final-v3">
+  <meta name="siakad-build" content="2026-12-03-mobile-clean-v4">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
   <meta name="description" content="Sistem Informasi Akademik SDN 186 Cipadung Bandung">
   <title>SIAKAD - SDN 186 Cipadung Bandung</title>
@@ -134,9 +134,19 @@
       border:0; display:block; background:#f4f7fb;
     }
     @media(max-width:991.98px) {
+      /* Area status bar solid, tanpa filter/backdrop/gradient buatan. */
+      html,body { background:#075de7; }
       #status-bg {
-        display:block; position:fixed; z-index:20; left:0; right:0; top:0;
-        height:env(safe-area-inset-top,0px); background:#075de7;
+        display:block;
+        position:fixed; z-index:20;
+        left:0; right:0; top:0;
+        height:env(safe-area-inset-top,0px);
+        background:#075de7 !important;
+        background-image:none !important;
+        filter:none !important;
+        backdrop-filter:none !important;
+        -webkit-backdrop-filter:none !important;
+        box-shadow:none !important;
       }
       #app-frame {
         top:env(safe-area-inset-top,0px);
@@ -233,18 +243,6 @@
         if (d.type === 'get-token') e.source.postMessage({ app: 'siakad186', type: 'token', token: localStorage.getItem(KEY) || '' }, e.origin);
       } catch (err) {}
     });
-  </script>
-
-  <script>
-  (function(){
-    function syncChromeColor(){
-      var mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') || ((screen.width || 9999) < 992);
-      var meta = document.getElementById('theme-color');
-      if (meta) meta.setAttribute('content', mobile ? '#075de7' : '#f8fafc');
-    }
-    syncChromeColor();
-    window.addEventListener('resize', syncChromeColor);
-  })();
   </script>
 </body>
 </html>
