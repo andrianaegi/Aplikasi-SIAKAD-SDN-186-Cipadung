@@ -3,25 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b3fb3">
+  <meta name="theme-color" content="#075de7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#075de7" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
   <meta name="description" content="Sistem Informasi Akademik SDN 186 Cipadung Bandung">
-  <meta name="theme-color" content="#075de7">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>SIAKAD - SDN 186 Cipadung Bandung</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { --blue-1: #2563eb; --blue-2: #0b3fb3; --blue-3: #0a1f5c; --accent: #93c5fd; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--blue-3);
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    html { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#075de7; }
+    body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#f4f7fb;
+      font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 
-    #app-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; background: #f4f7fb; }
+    /* PWA iOS/Android: status bar memakai biru aplikasi, home-indicator putih.
+       Iframe sengaja dimulai SETELAH safe-area agar konten tidak tertimpa notch. */
+    #safe-top { position:fixed; z-index:30; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); background:#075de7; pointer-events:none; }
+    #safe-bottom { position:fixed; z-index:30; left:0; right:0; bottom:0; height:env(safe-area-inset-bottom,0px); background:#fff; pointer-events:none; }
+    #app-frame { position:fixed; left:0; right:0; top:env(safe-area-inset-top,0px); bottom:env(safe-area-inset-bottom,0px);
+      width:100%; height:auto; border:0; display:block; background:#f4f7fb; }
+    @supports (height:100dvh) {
+      #app-frame { height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); bottom:auto; }
+    }
+    /* Saat dibuka sebagai tab browser biasa, address bar browser sudah mengelola safe area. */
+    @media (display-mode:browser) {
+      #app-frame { top:0; bottom:0; height:100dvh; }
+      #safe-top,#safe-bottom { display:none; }
+    }
 
     /* ================= LAYAR PEMBUKA ================= */
     #splash {
@@ -31,7 +44,7 @@
       background:
         radial-gradient(1200px 700px at 85% -10%, rgba(147,197,253,.35), transparent 60%),
         radial-gradient(900px 600px at -10% 110%, rgba(99,102,241,.45), transparent 60%),
-        linear-gradient(160deg, var(--blue-1) 0%, var(--blue-2) 48%, var(--blue-3) 100%);
+        linear-gradient(160deg, #075de7 0%, #0648c8 58%, #0a2f86 100%);
       transition: opacity .6s ease, visibility .6s ease, transform .6s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
@@ -121,6 +134,8 @@
   </style>
 </head>
 <body>
+  <div id="safe-top" aria-hidden="true"></div>
+  <div id="safe-bottom" aria-hidden="true"></div>
 
   <div id="splash" role="status" aria-live="polite" aria-label="Memuat SIAKAD">
     <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -201,6 +216,12 @@
       if (d.app !== 'siakad186') return;
       try {
         if (!/(googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
+        if (d.type === 'theme-color') {
+          var color = d.color || '#075de7';
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function(meta) { meta.setAttribute('content', color); });
+          var safeTop = document.getElementById('safe-top');
+          if (safeTop) safeTop.style.backgroundColor = color;
+        }
         if (d.type === 'save-token' && d.token) localStorage.setItem(KEY, d.token);
         if (d.type === 'clear-token') localStorage.removeItem(KEY);
         if (d.type === 'get-token') e.source.postMessage({ app: 'siakad186', type: 'token', token: localStorage.getItem(KEY) || '' }, e.origin);
