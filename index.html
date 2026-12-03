@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075de7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#075de7" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#075de7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
@@ -17,24 +16,10 @@
   <style>
     :root { --blue-1: #2563eb; --blue-2: #0b3fb3; --blue-3: #0a1f5c; --accent: #93c5fd; }
     * { box-sizing: border-box; }
-    html { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#075de7; }
-    body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#f4f7fb;
-      font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--blue-3);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-    /* PWA iOS/Android: status bar memakai biru aplikasi, home-indicator putih.
-       Iframe sengaja dimulai SETELAH safe-area agar konten tidak tertimpa notch. */
-    #safe-top { position:fixed; z-index:30; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); background:#075de7; pointer-events:none; }
-    #safe-bottom { position:fixed; z-index:30; left:0; right:0; bottom:0; height:env(safe-area-inset-bottom,0px); background:#fff; pointer-events:none; }
-    #app-frame { position:fixed; left:0; right:0; top:env(safe-area-inset-top,0px); bottom:env(safe-area-inset-bottom,0px);
-      width:100%; height:auto; border:0; display:block; background:#f4f7fb; }
-    @supports (height:100dvh) {
-      #app-frame { height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); bottom:auto; }
-    }
-    /* Saat dibuka sebagai tab browser biasa, address bar browser sudah mengelola safe area. */
-    @media (display-mode:browser) {
-      #app-frame { top:0; bottom:0; height:100dvh; }
-      #safe-top,#safe-bottom { display:none; }
-    }
+    #app-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; background: #f4f7fb; }
 
     /* ================= LAYAR PEMBUKA ================= */
     #splash {
@@ -44,7 +29,7 @@
       background:
         radial-gradient(1200px 700px at 85% -10%, rgba(147,197,253,.35), transparent 60%),
         radial-gradient(900px 600px at -10% 110%, rgba(99,102,241,.45), transparent 60%),
-        linear-gradient(160deg, #075de7 0%, #0648c8 58%, #0a2f86 100%);
+        linear-gradient(160deg, var(--blue-1) 0%, var(--blue-2) 48%, var(--blue-3) 100%);
       transition: opacity .6s ease, visibility .6s ease, transform .6s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
@@ -131,11 +116,18 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-  </style>
+  
+
+    /* FINAL HOST SAFE AREA: iframe penuh sampai tepi layar. Aplikasi di dalam iframe
+       menerima ukuran safe-area melalui postMessage dan mengatur padding sendiri. */
+    html, body { margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; overflow:hidden !important; background:#075de7 !important; }
+    #app-frame { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; height:100dvh !important; border:0 !important; background:#f4f7fb !important; }
+    #safe-top, #safe-bottom { display:none !important; }
+</style>
 </head>
 <body>
-  <div id="safe-top" aria-hidden="true"></div>
-  <div id="safe-bottom" aria-hidden="true"></div>
+  <div id="safe-probe-top" style="position:fixed;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px);width:1px"></div>
+  <div id="safe-probe-bottom" style="position:fixed;visibility:hidden;pointer-events:none;height:env(safe-area-inset-bottom,0px);width:1px"></div>
 
   <div id="splash" role="status" aria-live="polite" aria-label="Memuat SIAKAD">
     <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -216,17 +208,34 @@
       if (d.app !== 'siakad186') return;
       try {
         if (!/(googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
-        if (d.type === 'theme-color') {
-          var color = d.color || '#075de7';
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function(meta) { meta.setAttribute('content', color); });
-          var safeTop = document.getElementById('safe-top');
-          if (safeTop) safeTop.style.backgroundColor = color;
-        }
         if (d.type === 'save-token' && d.token) localStorage.setItem(KEY, d.token);
         if (d.type === 'clear-token') localStorage.removeItem(KEY);
         if (d.type === 'get-token') e.source.postMessage({ app: 'siakad186', type: 'token', token: localStorage.getItem(KEY) || '' }, e.origin);
       } catch (err) {}
     });
+  </script>
+
+  <script>
+  (function(){
+    var frame = document.getElementById('app-frame');
+    function px(id){
+      var el=document.getElementById(id); if(!el) return 0;
+      return Math.max(0, Math.round(parseFloat(getComputedStyle(el).height)||0));
+    }
+    function sendSafeArea(){
+      if(!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage({app:'siakad186',type:'host-safe-area',top:px('safe-probe-top'),bottom:px('safe-probe-bottom')}, '*');
+    }
+    window.addEventListener('message',function(e){
+      var d=e.data||{};
+      if(d.app==='siakad186' && d.type==='request-safe-area') sendSafeArea();
+    });
+    frame.addEventListener('load',function(){ setTimeout(sendSafeArea,80); });
+    window.addEventListener('resize',sendSafeArea);
+    window.addEventListener('orientationchange',function(){setTimeout(sendSafeArea,250)});
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',sendSafeArea);
+    setTimeout(sendSafeArea,100);
+  })();
   </script>
 </body>
 </html>
