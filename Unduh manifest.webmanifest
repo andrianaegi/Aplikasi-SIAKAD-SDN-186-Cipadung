@@ -1,0 +1,9 @@
+{
+  "name": "SIAKAD SDN 186 Cipadung Bandung",
+  "short_name": "SIAKAD",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#075de7"
+}
