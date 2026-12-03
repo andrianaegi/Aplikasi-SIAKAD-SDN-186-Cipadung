@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-clean-v7">
+  <meta name="siakad-build" content="2026-12-03-nilai-v9">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,7 +130,20 @@
     #app-frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#f4f7fb}
     @media(max-width:991.98px){html,body{background:#075de7!important}#app-frame{inset:0!important;height:100dvh!important}}
 
-  </style>
+  
+    @media(max-width:991.98px) {
+      body::after {
+        content:'' !important;
+        display:block !important;
+        position:fixed;
+        z-index:5;
+        left:0; right:0; bottom:0;
+        height:env(safe-area-inset-bottom,0px);
+        background:#fff !important;
+        pointer-events:none;
+      }
+    }
+</style>
 </head>
 <body>
 
