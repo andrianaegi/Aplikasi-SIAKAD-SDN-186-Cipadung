@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-04-ios26-opaque-statusbar">
+  <meta name="siakad-build" content="2026-12-04-splash-removed-navfix">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,6 +32,7 @@
       transition: opacity .6s ease, visibility .6s ease, transform .6s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
+    #splash { background-color: #075de7; }
 
     /* Pola titik halus */
     #splash::before {
@@ -204,7 +205,15 @@
         timers.forEach(clearTimeout);
         bar.style.width = '100%';
         status.textContent = 'Siap!';
-        setTimeout(function () { splash.classList.add('hide'); }, 450);
+        setTimeout(function () {
+            splash.classList.add('hide');
+            // Hapus total setelah animasi selesai. Safari 26 tetap membaca elemen fixed yang hanya
+            // disembunyikan (visibility/opacity), sehingga warna bulatan cahaya ikut mewarnai status bar.
+            setTimeout(function () {
+              splash.style.display = 'none';
+              if (splash.parentNode) splash.parentNode.removeChild(splash);
+            }, 750);
+          }, 450);
       });
 
       setTimeout(function () {
