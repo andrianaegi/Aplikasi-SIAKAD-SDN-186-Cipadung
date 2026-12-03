@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-03-ios-match-v12">
+  <meta name="siakad-build" content="2026-12-04-ios-edge-v13">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -121,16 +121,24 @@
 
 
 
-    /* FINAL HOST V7 - satu aturan wrapper, tanpa strip status terpisah. */
-    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}
-    html{background:#075de7}
-    body{background:#f4f7fb}
-    body::before,body::after{content:none!important;display:none!important}
-    #status-bg{display:none!important}
-    #app-frame{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#f4f7fb}
-    @media(max-width:991.98px){
-      html,body{background:#075de7!important;background-image:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-      #app-frame{inset:0!important;width:100%!important;height:100dvh!important;background:#f4f7fb!important}
+    /* FINAL HOST V13 — fullscreen sampai home indicator, tanpa lapisan kosong. */
+    html,body { position:fixed; inset:0; margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
+    html { background:#075de7; }
+    body { background:#fff; }
+    body::before,body::after,#status-bg { content:none !important; display:none !important; }
+    #app-frame {
+      position:absolute; z-index:1; top:0; right:0; bottom:0; left:0;
+      width:100%; height:auto; min-height:100%; border:0; display:block; background:#fff;
+    }
+    @supports(height:100dvh) { #app-frame { height:100dvh; min-height:100dvh; bottom:auto; } }
+    @media(max-width:991.98px) {
+      html { background:#075de7 !important; }
+      body { background:#fff !important; }
+      #app-frame {
+        top:0 !important; right:0 !important; bottom:0 !important; left:0 !important;
+        width:100% !important; height:100% !important;
+        min-height:-webkit-fill-available !important; background:#fff !important;
+      }
     }
 </style>
 </head>
