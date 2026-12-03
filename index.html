@@ -3,29 +3,155 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075de7">
+  <meta name="theme-color" content="#0b3fb3">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIAKAD">
+  <meta name="description" content="Sistem Informasi Akademik SDN 186 Cipadung Bandung">
   <title>SIAKAD - SDN 186 Cipadung Bandung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #075de7;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    :root { --blue-1: #2563eb; --blue-2: #0b3fb3; --blue-3: #0a1f5c; --accent: #93c5fd; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--blue-3);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
     #app-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; background: #f4f7fb; }
-    #splash { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; color: #fff; background: linear-gradient(145deg, #075de7, #0648c8 55%, #1e3a8a); transition: opacity .35s, visibility .35s; }
-    #splash.hide { opacity: 0; visibility: hidden; }
-    .title { font-size: 26px; font-weight: 800; }
-    .sub { font-size: 13px; opacity: .9; margin-top: -8px; }
-    .spinner { width: 30px; height: 30px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff;
-      border-radius: 50%; animation: spin .8s linear infinite; }
+
+    /* ================= LAYAR PEMBUKA ================= */
+    #splash {
+      position: fixed; inset: 0; z-index: 10; overflow: hidden; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(1200px 700px at 85% -10%, rgba(147,197,253,.35), transparent 60%),
+        radial-gradient(900px 600px at -10% 110%, rgba(99,102,241,.45), transparent 60%),
+        linear-gradient(160deg, var(--blue-1) 0%, var(--blue-2) 48%, var(--blue-3) 100%);
+      transition: opacity .6s ease, visibility .6s ease, transform .6s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
+
+    /* Pola titik halus */
+    #splash::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+      background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px);
+      background-size: 22px 22px;
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 70%);
+              mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 70%);
+    }
+
+    /* Bulatan cahaya melayang */
+    .orb { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .55; pointer-events: none; animation: float 9s ease-in-out infinite; }
+    .orb.o1 { width: 320px; height: 320px; background: #60a5fa; top: -80px; right: -60px; }
+    .orb.o2 { width: 260px; height: 260px; background: #818cf8; bottom: -70px; left: -50px; animation-delay: -3s; }
+    .orb.o3 { width: 160px; height: 160px; background: #38bdf8; top: 55%; right: 12%; animation-delay: -6s; opacity: .35; }
+    @keyframes float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(14px,-18px); } }
+
+    .splash-inner { position: relative; z-index: 2; width: 100%; max-width: 380px; text-align: center; }
+
+    /* Logo dengan cincin berputar */
+    .logo-wrap { position: relative; width: 112px; height: 112px; margin: 0 auto 26px; opacity: 0; animation: rise .7s .1s cubic-bezier(.16,1,.3,1) forwards; }
+    .logo-ring { position: absolute; inset: 0; border-radius: 34px; padding: 2px;
+      background: conic-gradient(from 0deg, rgba(255,255,255,0), rgba(255,255,255,.9), rgba(255,255,255,0) 40%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: spin 2.4s linear infinite; }
+    .logo-card { position: absolute; inset: 8px; border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(226,236,255,.95));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 18px 40px rgba(2,12,48,.35), inset 0 1px 0 rgba(255,255,255,.9); }
+    .logo-card svg { width: 50px; height: 50px; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px);
+      font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      opacity: 0; animation: rise .7s .25s cubic-bezier(.16,1,.3,1) forwards; }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.25); animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
+
+    .title { margin: 16px 0 6px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+      background: linear-gradient(180deg, #fff 30%, #c7dcff); -webkit-background-clip: text; background-clip: text; color: transparent;
+      opacity: 0; animation: rise .7s .35s cubic-bezier(.16,1,.3,1) forwards; }
+    .sub { font-size: 15px; font-weight: 600; color: rgba(255,255,255,.92); opacity: 0; animation: rise .7s .45s cubic-bezier(.16,1,.3,1) forwards; }
+    .tagline { margin-top: 6px; font-size: 12.5px; color: rgba(219,234,254,.8); opacity: 0; animation: rise .7s .52s cubic-bezier(.16,1,.3,1) forwards; }
+
+    /* Bar progres */
+    .progress { margin: 34px auto 0; width: 220px; max-width: 70%; height: 5px; border-radius: 99px; overflow: hidden;
+      background: rgba(255,255,255,.18); opacity: 0; animation: rise .7s .6s cubic-bezier(.16,1,.3,1) forwards; }
+    .progress span { display: block; height: 100%; width: 8%; border-radius: 99px;
+      background: linear-gradient(90deg, #93c5fd, #ffffff); box-shadow: 0 0 12px rgba(255,255,255,.7);
+      transition: width .5s ease; }
+    .status { margin-top: 12px; min-height: 18px; font-size: 12px; font-weight: 600; color: rgba(219,234,254,.9);
+      opacity: 0; animation: rise .7s .65s cubic-bezier(.16,1,.3,1) forwards; }
+
+    .retry { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.5;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); }
+    .retry .btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .retry a { text-decoration: none; padding: 9px 14px; border-radius: 11px; font-weight: 700; font-size: 12.5px; }
+    .retry a.primary { background: #fff; color: var(--blue-2); }
+    .retry a.ghost { color: #fff; border: 1px solid rgba(255,255,255,.4); }
+
+    .footer { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 2;
+      text-align: center; font-size: 11px; color: rgba(219,234,254,.65); letter-spacing: .02em;
+      opacity: 0; animation: rise .7s .8s ease forwards; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 380px) {
+      .logo-wrap { width: 96px; height: 96px; margin-bottom: 22px; }
+      .logo-card svg { width: 42px; height: 42px; }
+      .title { font-size: 38px; }
+      .sub { font-size: 14px; }
+    }
+    @media (max-height: 560px) {
+      .logo-wrap { width: 84px; height: 84px; margin-bottom: 14px; }
+      .title { font-size: 34px; margin-top: 10px; }
+      .progress { margin-top: 20px; }
+      .footer { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div id="splash">
-    <div class="title">SIAKAD</div>
-    <div class="sub">SDN 186 Cipadung Bandung</div>
-    <div class="spinner"></div>
+
+  <div id="splash" role="status" aria-live="polite" aria-label="Memuat SIAKAD">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+    <div class="splash-inner">
+      <div class="logo-wrap" aria-hidden="true">
+        <div class="logo-ring"></div>
+        <div class="logo-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"/>
+            <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            <path d="M22 10v6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="eyebrow"><span class="dot"></span>Sistem Informasi Akademik</div>
+      <h1 class="title">SIAKAD</h1>
+      <div class="sub">SDN 186 Cipadung Bandung</div>
+      <div class="tagline">Nilai • Kehadiran • Jurnal Kegiatan</div>
+
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      <div class="status" id="status">Menyiapkan aplikasi...</div>
+
+      <div class="retry" id="retry">
+        Aplikasi membutuhkan waktu lebih lama dari biasanya. Periksa koneksi internet Anda.
+        <div class="btns">
+          <a href="#" class="primary" onclick="location.reload(); return false;">Muat Ulang</a>
+          <a href="#" class="ghost" id="open-direct" target="_blank" rel="noopener">Buka Langsung</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">© SDN 186 Cipadung • Kota Bandung</div>
   </div>
 
   <!-- ===== GANTI link di bawah ini dengan Web App URL Anda (berakhiran /exec) ===== -->
@@ -34,10 +160,35 @@
     allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
 
   <script>
-    // Sembunyikan layar pembuka setelah aplikasi termuat
-    document.getElementById('app-frame').addEventListener('load', function () {
-      setTimeout(function () { document.getElementById('splash').classList.add('hide'); }, 300);
-    });
+    (function () {
+      var frame = document.getElementById('app-frame');
+      var splash = document.getElementById('splash');
+      var bar = document.getElementById('bar');
+      var status = document.getElementById('status');
+      document.getElementById('open-direct').href = frame.src;
+
+      // Progres bertahap (perkiraan) sampai aplikasi selesai dimuat
+      var steps = [
+        [600,  28, 'Menghubungkan ke server...'],
+        [1800, 52, 'Memuat data akademik...'],
+        [3500, 74, 'Menyiapkan tampilan...'],
+        [6000, 88, 'Hampir selesai...']
+      ];
+      var timers = steps.map(function (s) {
+        return setTimeout(function () { bar.style.width = s[1] + '%'; status.textContent = s[2]; }, s[0]);
+      });
+
+      frame.addEventListener('load', function () {
+        timers.forEach(clearTimeout);
+        bar.style.width = '100%';
+        status.textContent = 'Siap!';
+        setTimeout(function () { splash.classList.add('hide'); }, 450);
+      });
+
+      setTimeout(function () {
+        if (!splash.classList.contains('hide')) document.getElementById('retry').style.display = 'block';
+      }, 20000);
+    })();
 
     // Simpan token login di halaman ini, supaya guru tidak perlu login ulang
     // (Safari iPhone memblokir penyimpanan di dalam iframe Apps Script)
@@ -45,8 +196,8 @@
     window.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.app !== 'siakad186') return;
-      if (!/(googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
       try {
+        if (!/(googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
         if (d.type === 'save-token' && d.token) localStorage.setItem(KEY, d.token);
         if (d.type === 'clear-token') localStorage.removeItem(KEY);
         if (d.type === 'get-token') e.source.postMessage({ app: 'siakad186', type: 'token', token: localStorage.getItem(KEY) || '' }, e.origin);
