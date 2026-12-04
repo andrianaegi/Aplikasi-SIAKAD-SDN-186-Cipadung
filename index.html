@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="siakad-build" content="2026-12-04-splash-removed-navfix">
+  <meta name="siakad-build" content="2026-12-04-splash-top-fade">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075de7" id="theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,6 +33,17 @@
     }
     #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
     #splash { background-color: #075de7; }
+    /* Layar pembuka HP: pita status bar iOS berwarna rata #075de7, sedangkan latar layar pembuka
+       bergradasi dan lebih terang. Pudarkan 200 px teratas dari #075de7 ke gradasi aslinya agar
+       tidak ada garis batas. Pseudo-element tidak dibaca Safari sebagai warna status bar, dan
+       ikut dihapus bersama layar pembuka, jadi tampilan sesudahnya tidak berubah. */
+    @media(max-width:991.98px) {
+      #splash::after {
+        content:''; position:absolute; left:0; right:0; top:0; height:200px; z-index:1;
+        background:linear-gradient(180deg,#075de7 0,#075de7 16px,rgba(7,93,231,0) 100%);
+        pointer-events:none;
+      }
+    }
 
     /* Pola titik halus */
     #splash::before {
